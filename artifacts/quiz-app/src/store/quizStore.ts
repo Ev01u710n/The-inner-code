@@ -1,0 +1,153 @@
+import { create } from "zustand";
+import { questions, QUESTIONS_PER_LEVEL } from "@/data/questions";
+
+export type Screen = "home" | "question" | "results";
+
+interface QuizState {
+  screen: Screen;
+  currentLevel: number;
+  currentQuestionIndex: number;
+  selectedAnswer: number | null;
+  isAnswerRevealed: boolean;
+  correctCount: number;
+  totalAnswered: number;
+  sessionCorrect: number;
+  sessionTotal: number;
+
+  startQuiz: () => void;
+  selectAnswer: (index: number) => void;
+  nextQuestion: () => void;
+  continueQuiz: () => void;
+  resetQuiz: () => void;
+
+  getSessionQuestions: () => typeof questions;
+  getCurrentQuestion: () => (typeof questions)[0] | undefined;
+  getAccuracy: () => number;
+  getSessionScore: () => number;
+  getInsightMessage: () => string;
+}
+
+function getSessionQuestions(level: number) {
+  const start = ((level - 1) * QUESTIONS_PER_LEVEL) % questions.length;
+  const end = start + QUESTIONS_PER_LEVEL;
+  if (end <= questions.length) {
+    return questions.slice(start, end);
+  }
+  return [...questions.slice(start), ...questions.slice(0, end - questions.length)];
+}
+
+export const useQuizStore = create<QuizState>((set, get) => ({
+  screen: "home",
+  currentLevel: 1,
+  currentQuestionIndex: 0,
+  selectedAnswer: null,
+  isAnswerRevealed: false,
+  correctCount: 0,
+  totalAnswered: 0,
+  sessionCorrect: 0,
+  sessionTotal: 0,
+
+  startQuiz: () => {
+    set({
+      screen: "question",
+      currentQuestionIndex: 0,
+      selectedAnswer: null,
+      isAnswerRevealed: false,
+      sessionCorrect: 0,
+      sessionTotal: 0,
+    });
+  },
+
+  selectAnswer: (index) => {
+    const state = get();
+    if (state.isAnswerRevealed) return;
+
+    const sessionQs = getSessionQuestions(state.currentLevel);
+    const question = sessionQs[state.currentQuestionIndex];
+    const isCorrect = index === question.correctIndex;
+
+    set({
+      selectedAnswer: index,
+      isAnswerRevealed: true,
+      correctCount: isCorrect ? state.correctCount + 1 : state.correctCount,
+      totalAnswered: state.totalAnswered + 1,
+      sessionCorrect: isCorrect ? state.sessionCorrect + 1 : state.sessionCorrect,
+      sessionTotal: state.sessionTotal + 1,
+    });
+  },
+
+  nextQuestion: () => {
+    const state = get();
+    const sessionQs = getSessionQuestions(state.currentLevel);
+    const nextIndex = state.currentQuestionIndex + 1;
+
+    if (nextIndex >= sessionQs.length) {
+      set({ screen: "results", selectedAnswer: null, isAnswerRevealed: false });
+    } else {
+      set({
+        currentQuestionIndex: nextIndex,
+        selectedAnswer: null,
+        isAnswerRevealed: false,
+      });
+    }
+  },
+
+  continueQuiz: () => {
+    const state = get();
+    const nextLevel = state.currentLevel < 5 ? state.currentLevel + 1 : state.currentLevel;
+    set({
+      screen: "home",
+      currentLevel: nextLevel,
+      currentQuestionIndex: 0,
+      selectedAnswer: null,
+      isAnswerRevealed: false,
+      sessionCorrect: 0,
+      sessionTotal: 0,
+    });
+  },
+
+  resetQuiz: () => {
+    set({
+      screen: "home",
+      currentLevel: 1,
+      currentQuestionIndex: 0,
+      selectedAnswer: null,
+      isAnswerRevealed: false,
+      correctCount: 0,
+      totalAnswered: 0,
+      sessionCorrect: 0,
+      sessionTotal: 0,
+    });
+  },
+
+  getSessionQuestions: () => {
+    return getSessionQuestions(get().currentLevel);
+  },
+
+  getCurrentQuestion: () => {
+    const state = get();
+    const sessionQs = getSessionQuestions(state.currentLevel);
+    return sessionQs[state.currentQuestionIndex];
+  },
+
+  getAccuracy: () => {
+    const { totalAnswered, correctCount } = get();
+    if (totalAnswered === 0) return 0;
+    return Math.round((correctCount / totalAnswered) * 100);
+  },
+
+  getSessionScore: () => {
+    const { sessionTotal, sessionCorrect } = get();
+    if (sessionTotal === 0) return 0;
+    return Math.round((sessionCorrect / sessionTotal) * 100);
+  },
+
+  getInsightMessage: () => {
+    const score = get().getSessionScore();
+    if (score === 100) return "Perfect score! You're on fire!";
+    if (score >= 80) return "Great job! You really know your stuff.";
+    if (score >= 60) return "Solid effort! Keep pushing forward.";
+    if (score >= 40) return "Good try! Practice makes perfect.";
+    return "Keep going — every attempt makes you stronger.";
+  },
+}));

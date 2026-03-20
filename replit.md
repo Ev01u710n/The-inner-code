@@ -48,6 +48,19 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
+## Artifacts
+
+### `artifacts/quiz-app` (`@workspace/quiz-app`)
+
+React + Vite quiz web app with seafoam green (#3ED6C1) theme, white background, and soft black text.
+
+- Three screens: Home (level, progress, stats), Question (multiple choice, feedback), Results (score, insight, continue)
+- 10 hardcoded questions across 5 levels (2 questions per level)
+- State managed with Zustand (`src/store/quizStore.ts`)
+- Questions data in `src/data/questions.ts`
+- Pages: `HomeScreen.tsx`, `QuestionScreen.tsx`, `ResultsScreen.tsx`
+- No backend required — all frontend
+
 ## Packages
 
 ### `artifacts/api-server` (`@workspace/api-server`)
