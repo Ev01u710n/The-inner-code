@@ -20,8 +20,8 @@ export default function ResultsScreen() {
   const dashOffset = circumference - (score / 100) * circumference;
 
   function getScoreColor() {
-    if (score === 100) return "#3ED6C1";
-    if (score >= 80) return "#3ED6C1";
+    if (score === 100) return "#93E9BE";
+    if (score >= 80) return "#93E9BE";
     if (score >= 60) return "#60a5fa";
     if (score >= 40) return "#fb923c";
     return "#f87171";

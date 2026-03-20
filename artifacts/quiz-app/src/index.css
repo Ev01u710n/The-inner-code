@@ -100,8 +100,8 @@
   --popover-foreground: 180 6% 7%;
   --popover-border: 174 30% 88%;
 
-  /* Seafoam green primary: #3ED6C1 => hsl(174, 61%, 54%) */
-  --primary: 174 61% 54%;
+  /* Primary: #93E9BE => hsl(150, 67%, 75%) */
+  --primary: 150 67% 75%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 174 20% 94%;
@@ -185,7 +185,7 @@
   --popover-foreground: 0 0% 98%;
   --popover-border: 174 15% 22%;
 
-  --primary: 174 61% 54%;
+  --primary: 150 67% 75%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 174 15% 18%;
