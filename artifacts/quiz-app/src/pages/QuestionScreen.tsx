@@ -14,12 +14,12 @@ export default function QuestionScreen() {
     getCurrentQuestion,
   } = useQuizStore();
 
-  const question = getCurrentQuestion();
+  const question = getCurrentQuestion()!;
   if (!question) return null;
 
   const totalQuestions = QUESTIONS_PER_LEVEL;
   const progressPct = ((currentQuestionIndex + 1) / totalQuestions) * 100;
-  const isCorrect = selectedAnswer !== null && question.options[selectedAnswer]?.isCorrect === true;
+  const isCorrect = selectedAnswer === question.correctIndex;
 
   function getOptionStyle(index: number) {
     if (!isAnswerRevealed) {
@@ -28,23 +28,33 @@ export default function QuestionScreen() {
       }
       return "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/3 cursor-pointer";
     }
-    if (question.options[index]?.isCorrect) {
+
+    if (index === question.correctIndex) {
       return "border-emerald-500 bg-emerald-50 text-emerald-800";
     }
-    if (selectedAnswer === index && !question.options[index]?.isCorrect) {
+
+    if (selectedAnswer === index && index !== question.correctIndex) {
       return "border-red-400 bg-red-50 text-red-700";
     }
+
     return "border-border bg-card text-muted-foreground opacity-60";
   }
 
   function getOptionIcon(index: number) {
     if (!isAnswerRevealed) return null;
-    if (question.options[index]?.isCorrect) return <span className="ml-auto text-emerald-600 font-bold text-sm">✓</span>;
-    if (selectedAnswer === index) return <span className="ml-auto text-red-500 font-bold text-sm">✗</span>;
+
+    if (index === question.correctIndex) {
+      return <span className="ml-auto text-emerald-600 font-bold text-sm">✓</span>;
+    }
+
+    if (selectedAnswer === index) {
+      return <span className="ml-auto text-red-500 font-bold text-sm">✗</span>;
+    }
+
     return null;
   }
 
-  const correctOptionText = question.options.find((o) => o.isCorrect)?.text;
+  const correctOptionText = question.options[question.correctIndex];
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -86,7 +96,7 @@ export default function QuestionScreen() {
               <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold
                 ${!isAnswerRevealed
                   ? "bg-muted text-muted-foreground"
-                  : option.isCorrect
+                  : index === question.correctIndex
                     ? "bg-emerald-500 text-white"
                     : selectedAnswer === index
                       ? "bg-red-400 text-white"
@@ -94,7 +104,7 @@ export default function QuestionScreen() {
                 }`}>
                 {optionLabels[index]}
               </span>
-              <span className="flex-1">{option.text}</span>
+              <span className="flex-1">{option}</span>
               {getOptionIcon(index)}
             </button>
           ))}

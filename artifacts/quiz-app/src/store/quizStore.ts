@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { questions, QUESTIONS_PER_LEVEL } from "@/data/questions";
 
+function shuffleArray<T>(array: T[]): T[] {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
 export type Screen = "home" | "question" | "results";
 
 interface QuizState {
@@ -23,7 +27,6 @@ interface QuizState {
   continueQuiz: () => void;
   resetQuiz: () => void;
 
-  getSessionQuestions: () => typeof questions;
   getCurrentQuestion: () => (typeof questions)[0] | undefined;
   getAccuracy: () => number;
   getSessionScore: () => number;
@@ -37,7 +40,9 @@ function getSessionQuestions(level: number) {
     (q) => q.category === levelName
   );
 
-  return shuffleQuestions(levelQuestions);
+  const shuffled = shuffleQuestions(levelQuestions);
+
+  return shuffled.slice(0, QUESTIONS_PER_LEVEL); // 👈 THIS LINE IS THE FIX
 }
 
 // function getSessionQuestions(level: number) {
@@ -102,7 +107,6 @@ export const useQuizStore = create<QuizState>((set, get) => ({
     if (state.isAnswerRevealed) return;
 
     // const sessionQs = getSessionQuestions(state.currentLevel);
-    const sessionQs = state.sessionQuestions;
     // const question = sessionQs[state.currentQuestionIndex];
     const question = state.sessionQuestions[state.currentQuestionIndex];
     const isCorrect = index === question.correctIndex;
@@ -119,10 +123,10 @@ export const useQuizStore = create<QuizState>((set, get) => ({
 
   nextQuestion: () => {
     const state = get();
-    // const sessionQs = getSessionQuestions(state.currentLevel);
     const sessionQs = state.sessionQuestions;
     const nextIndex = state.currentQuestionIndex + 1;
 
+    // If finished all questions in this level
     if (nextIndex >= sessionQs.length) {
       const isFinal = state.currentLevel >= 10;
 
@@ -132,30 +136,42 @@ export const useQuizStore = create<QuizState>((set, get) => ({
         isAnswerRevealed: false,
         isFinalLevelComplete: isFinal,
       });
+    } else {
+      // 👇 THIS WAS MISSING
+      set({
+        currentQuestionIndex: nextIndex,
+        selectedAnswer: null,
+        isAnswerRevealed: false,
+      });
     }
   },
 
   continueQuiz: () => {
     const state = get();
 
-    // If user just finished final level
+    // If user finished final level → go home
     if (state.isFinalLevelComplete) {
       set({
         screen: "home",
-        isFinalLevelComplete: false, // reset flag
+        isFinalLevelComplete: false,
       });
       return;
     }
 
-    // Otherwise → go to next level
+    const nextLevel = state.currentLevel + 1;
+
+    // 👇 Generate NEW questions for next level
+    const newQuestions = getSessionQuestions(nextLevel);
+
     set({
-      screen: "home",
-      currentLevel: state.currentLevel + 1,
+      screen: "question", // 👈 go straight into quiz
+      currentLevel: nextLevel,
       currentQuestionIndex: 0,
       selectedAnswer: null,
       isAnswerRevealed: false,
       sessionCorrect: 0,
       sessionTotal: 0,
+      sessionQuestions: newQuestions, // 👈 IMPORTANT
     });
   },
 
