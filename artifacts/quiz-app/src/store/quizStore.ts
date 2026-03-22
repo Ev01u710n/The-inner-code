@@ -77,7 +77,7 @@ export const useQuizStore = create<QuizState>((set, get) => ({
 
     const sessionQs = getSessionQuestions(state.currentLevel);
     const question = sessionQs[state.currentQuestionIndex];
-    const isCorrect = index === question.correctIndex;
+    const isCorrect = question.options[index]?.isCorrect === true;
 
     set({
       selectedAnswer: index,

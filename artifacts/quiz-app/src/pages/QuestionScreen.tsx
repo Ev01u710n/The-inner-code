@@ -19,6 +19,7 @@ export default function QuestionScreen() {
 
   const totalQuestions = QUESTIONS_PER_LEVEL;
   const progressPct = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+  const isCorrect = selectedAnswer !== null && question.options[selectedAnswer]?.isCorrect === true;
 
   function getOptionStyle(index: number) {
     if (!isAnswerRevealed) {
@@ -27,10 +28,10 @@ export default function QuestionScreen() {
       }
       return "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/3 cursor-pointer";
     }
-    if (index === question.correctIndex) {
+    if (question.options[index]?.isCorrect) {
       return "border-emerald-500 bg-emerald-50 text-emerald-800";
     }
-    if (selectedAnswer === index && index !== question.correctIndex) {
+    if (selectedAnswer === index && !question.options[index]?.isCorrect) {
       return "border-red-400 bg-red-50 text-red-700";
     }
     return "border-border bg-card text-muted-foreground opacity-60";
@@ -38,12 +39,12 @@ export default function QuestionScreen() {
 
   function getOptionIcon(index: number) {
     if (!isAnswerRevealed) return null;
-    if (index === question.correctIndex) return <span className="ml-auto text-emerald-600 font-bold text-sm">✓</span>;
+    if (question.options[index]?.isCorrect) return <span className="ml-auto text-emerald-600 font-bold text-sm">✓</span>;
     if (selectedAnswer === index) return <span className="ml-auto text-red-500 font-bold text-sm">✗</span>;
     return null;
   }
 
-  const isCorrect = selectedAnswer === question.correctIndex;
+  const correctOptionText = question.options.find((o) => o.isCorrect)?.text;
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -85,7 +86,7 @@ export default function QuestionScreen() {
               <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold
                 ${!isAnswerRevealed
                   ? "bg-muted text-muted-foreground"
-                  : index === question.correctIndex
+                  : option.isCorrect
                     ? "bg-emerald-500 text-white"
                     : selectedAnswer === index
                       ? "bg-red-400 text-white"
@@ -93,7 +94,7 @@ export default function QuestionScreen() {
                 }`}>
                 {optionLabels[index]}
               </span>
-              <span className="flex-1">{option}</span>
+              <span className="flex-1">{option.text}</span>
               {getOptionIcon(index)}
             </button>
           ))}
@@ -112,7 +113,7 @@ export default function QuestionScreen() {
               </p>
               {!isCorrect && (
                 <p className="text-xs mt-0.5 opacity-80">
-                  The answer is: <strong>{question.options[question.correctIndex]}</strong>
+                  The answer is: <strong>{correctOptionText}</strong>
                 </p>
               )}
             </div>
