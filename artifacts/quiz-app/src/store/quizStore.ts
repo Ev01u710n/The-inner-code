@@ -14,6 +14,9 @@ interface QuizState {
   sessionCorrect: number;
   sessionTotal: number;
 
+  sessionQuestions: typeof questions;
+  isFinalLevelComplete: boolean;
+  
   startQuiz: () => void;
   selectAnswer: (index: number) => void;
   nextQuestion: () => void;
@@ -28,13 +31,23 @@ interface QuizState {
 }
 
 function getSessionQuestions(level: number) {
-  const start = ((level - 1) * QUESTIONS_PER_LEVEL) % questions.length;
-  const end = start + QUESTIONS_PER_LEVEL;
-  if (end <= questions.length) {
-    return questions.slice(start, end);
-  }
-  return [...questions.slice(start), ...questions.slice(0, end - questions.length)];
+  const levelName = levelNames[level];
+
+  const levelQuestions = questions.filter(
+    (q) => q.category === levelName
+  );
+
+  return shuffleQuestions(levelQuestions);
 }
+
+// function getSessionQuestions(level: number) {
+//   const start = ((level - 1) * QUESTIONS_PER_LEVEL) % questions.length;
+//   const end = start + QUESTIONS_PER_LEVEL;
+//   if (end <= questions.length) {
+//     return questions.slice(start, end);
+//   }
+//   return [...questions.slice(start), ...questions.slice(0, end - questions.length)];
+// }
 
 export const levelNames: Record<number, string> = {
   1: "Awareness",
@@ -49,6 +62,13 @@ export const levelNames: Record<number, string> = {
   10: "Deliberate Creation",
 };
 
+function shuffleQuestions(array: typeof questions) {
+  return array
+    .map((q) => ({ ...q, sort: Math.random() }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(({ sort, ...q }) => q);
+}
+
 export const useQuizStore = create<QuizState>((set, get) => ({
   screen: "home",
   currentLevel: 1,
@@ -59,8 +79,13 @@ export const useQuizStore = create<QuizState>((set, get) => ({
   totalAnswered: 0,
   sessionCorrect: 0,
   sessionTotal: 0,
-
+  
+  sessionQuestions: [] as typeof questions,
+  isFinalLevelComplete: false,
   startQuiz: () => {
+    const state = get();
+    const sessionQs = getSessionQuestions(state.currentLevel);
+
     set({
       screen: "question",
       currentQuestionIndex: 0,
@@ -68,6 +93,7 @@ export const useQuizStore = create<QuizState>((set, get) => ({
       isAnswerRevealed: false,
       sessionCorrect: 0,
       sessionTotal: 0,
+      sessionQuestions: sessionQs, // ✅ LOCKED
     });
   },
 
@@ -75,9 +101,11 @@ export const useQuizStore = create<QuizState>((set, get) => ({
     const state = get();
     if (state.isAnswerRevealed) return;
 
-    const sessionQs = getSessionQuestions(state.currentLevel);
-    const question = sessionQs[state.currentQuestionIndex];
-    const isCorrect = question.options[index]?.isCorrect === true;
+    // const sessionQs = getSessionQuestions(state.currentLevel);
+    const sessionQs = state.sessionQuestions;
+    // const question = sessionQs[state.currentQuestionIndex];
+    const question = state.sessionQuestions[state.currentQuestionIndex];
+    const isCorrect = index === question.correctIndex;
 
     set({
       selectedAnswer: index,
@@ -91,26 +119,38 @@ export const useQuizStore = create<QuizState>((set, get) => ({
 
   nextQuestion: () => {
     const state = get();
-    const sessionQs = getSessionQuestions(state.currentLevel);
+    // const sessionQs = getSessionQuestions(state.currentLevel);
+    const sessionQs = state.sessionQuestions;
     const nextIndex = state.currentQuestionIndex + 1;
 
     if (nextIndex >= sessionQs.length) {
-      set({ screen: "results", selectedAnswer: null, isAnswerRevealed: false });
-    } else {
+      const isFinal = state.currentLevel >= 10;
+
       set({
-        currentQuestionIndex: nextIndex,
+        screen: "results",
         selectedAnswer: null,
         isAnswerRevealed: false,
+        isFinalLevelComplete: isFinal,
       });
     }
   },
 
   continueQuiz: () => {
     const state = get();
-    const nextLevel = state.currentLevel < 5 ? state.currentLevel + 1 : state.currentLevel;
+
+    // If user just finished final level
+    if (state.isFinalLevelComplete) {
+      set({
+        screen: "home",
+        isFinalLevelComplete: false, // reset flag
+      });
+      return;
+    }
+
+    // Otherwise → go to next level
     set({
       screen: "home",
-      currentLevel: nextLevel,
+      currentLevel: state.currentLevel + 1,
       currentQuestionIndex: 0,
       selectedAnswer: null,
       isAnswerRevealed: false,
@@ -139,8 +179,9 @@ export const useQuizStore = create<QuizState>((set, get) => ({
 
   getCurrentQuestion: () => {
     const state = get();
-    const sessionQs = getSessionQuestions(state.currentLevel);
-    return sessionQs[state.currentQuestionIndex];
+    return state.sessionQuestions[state.currentQuestionIndex];
+    // const sessionQs = getSessionQuestions(state.currentLevel);
+    // return sessionQs[state.currentQuestionIndex];
   },
 
   getAccuracy: () => {

@@ -76,7 +76,7 @@ export default function HomeScreen() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-4">
-          Level {currentLevel} • {levelNames[currentLevel]}
+          Level {currentLevel} of 10 • {levelNames[currentLevel]}
         </p>
       </div>
     </div>

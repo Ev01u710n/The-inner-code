@@ -10,11 +10,14 @@ export default function ResultsScreen() {
     resetQuiz,
     getSessionScore,
     getInsightMessage,
+    isFinalLevelComplete,
+    restartQuiz,
+    replayLevelTen,
   } = useQuizStore();
 
   const score = getSessionScore();
   const message = getInsightMessage();
-  const isMaxLevel = currentLevel >= TOTAL_LEVELS;
+  // const isMaxLevel = currentLevel >= TOTAL_LEVELS;
 
   const circumference = 2 * Math.PI * 44;
   const dashOffset = circumference - (score / 100) * circumference;
@@ -95,25 +98,56 @@ export default function ResultsScreen() {
             <p className="text-sm text-foreground text-center font-medium">{message}</p>
           </div>
         </div>
-
+        {isFinalLevelComplete && (
+          <p className="text-center text-sm text-muted-foreground mb-2">
+            🎉 You completed all levels — choose your next move
+          </p>
+        )}
         <div className="space-y-3">
-          <button
-            onClick={continueQuiz}
-            className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base
-              shadow-sm transition-all duration-200 hover:brightness-95 active:scale-[0.98] active:brightness-90
-              cursor-pointer"
-          >
-            {isMaxLevel ? "Play Again" : `Continue to Level ${currentLevel + 1}`}
-          </button>
 
-          <button
-            onClick={resetQuiz}
-            className="w-full py-3.5 rounded-xl bg-muted text-muted-foreground font-medium text-base
-              border border-border transition-all duration-200 hover:bg-accent hover:text-accent-foreground
-              active:scale-[0.98] cursor-pointer"
-          >
-            Start Over
-          </button>
+          {/* Normal Levels (1–9) */}
+          {!isFinalLevelComplete && (
+            <>
+              <button
+                onClick={continueQuiz}
+                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base
+                  shadow-sm transition-all duration-200 hover:brightness-95 active:scale-[0.98] active:brightness-90
+                  cursor-pointer"
+              >
+                Continue to Level {currentLevel + 1}
+              </button>
+
+              <button
+                onClick={resetQuiz}
+                className="w-full py-3.5 rounded-xl bg-muted text-muted-foreground font-medium text-base
+                  border border-border transition-all duration-200 hover:bg-accent hover:text-accent-foreground
+                  active:scale-[0.98] cursor-pointer"
+              >
+                Start Over
+              </button>
+            </>
+          )}
+
+          {/* Final Level Complete */}
+          {isFinalLevelComplete && (
+            <>
+              <button
+                onClick={restartQuiz}
+                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base
+                  shadow-sm transition-all duration-200 hover:brightness-95 active:scale-[0.98]"
+              >
+                Restart from Level 1
+              </button>
+
+              <button
+                onClick={replayLevelTen}
+                className="w-full py-3.5 rounded-xl bg-muted text-muted-foreground font-medium text-base
+                  border border-border transition-all duration-200 hover:bg-accent hover:text-accent-foreground"
+              >
+                Stay on Level 10
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
