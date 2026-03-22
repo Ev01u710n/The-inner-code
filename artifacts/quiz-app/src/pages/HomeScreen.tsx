@@ -1,5 +1,6 @@
 import { useQuizStore } from "@/store/quizStore";
 import { TOTAL_LEVELS, QUESTIONS_PER_LEVEL } from "@/data/questions";
+import { levelNames } from "@/store/quizStore";
 
 export default function HomeScreen() {
   const {
@@ -21,7 +22,7 @@ export default function HomeScreen() {
             <span className="text-3xl">🧠</span>
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">The Inner Code</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Test your knowledge, level by level</p>
+          <p className="text-muted-foreground mt-1 text-sm">Expand your knowledge, level by level</p>
         </div>
 
         <div className="bg-card border border-card-border rounded-2xl shadow-md p-6 space-y-6">
@@ -75,7 +76,7 @@ export default function HomeScreen() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-4">
-          Level {currentLevel} · General Knowledge
+          Level {currentLevel} • {levelNames[currentLevel]}
         </p>
       </div>
     </div>

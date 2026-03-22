@@ -36,6 +36,19 @@ function getSessionQuestions(level: number) {
   return [...questions.slice(start), ...questions.slice(0, end - questions.length)];
 }
 
+export const levelNames: Record<number, string> = {
+  1: "Awareness",
+  2: "Thought Patterns",
+  3: "Emotional Guidance",
+  4: "Beliefs",
+  5: "Allowing",
+  6: "Momentum",
+  7: "Appreciation",
+  8: "Trust",
+  9: "Alignment",
+  10: "Deliberate Creation",
+};
+
 export const useQuizStore = create<QuizState>((set, get) => ({
   screen: "home",
   currentLevel: 1,
